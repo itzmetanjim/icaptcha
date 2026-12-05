@@ -1,0 +1,26 @@
+# lily.yaml v1: how to set up and run this project (read by deploy tooling).
+lily: 1
+name: tinac
+description: tinac web app and backend (Python, serves index.html and the API).
+kind: service
+
+runtime:
+  python: ">=3.13 <3.14"
+
+params:
+  PORT: { default: 3455, description: HTTP port; each instance of this repo needs its own }
+
+setup:
+  - python-venv: { path: venv, requirements: requirements.txt }
+
+processes:
+  - name: web
+    command: [venv/bin/python, backend.py, "${PORT}"]
+    restart: on-failure
+    listen:
+      - { port: "${PORT}", host: 0.0.0.0, protocol: http }
+
+persist:
+  - { path: config.json, note: "local settings; config.json.example is the template" }
+
+notes: lilyx runs two instances of this repo, tinac (PORT 3455) and tinac2 (PORT 9083).
